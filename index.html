@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B4F3A">
+<meta name="description" content="Calcule suas médias de GO, Pediatria e MFC e veja quanto precisa na AV2.">
+<title>Notas · Módulo 7</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B4F3A'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --scrub:#0B4F3A; --green:#127A55; --mint:#EAF4EE; --paper:#fff; --ink:#10261E;
+  --soft:#4C655B; --line:#CFE2D7; --amber:#8A5300; --amber-bg:#FFF1D6; --red:#A3302A; --red-bg:#FCE9E7; --ok-bg:#DDF2E6;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --text:"Figtree",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--mint);color:var(--ink);font:16px/1.5 var(--text);font-variant-numeric:tabular-nums}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{background:var(--scrub);color:#fff;padding:calc(24px + env(safe-area-inset-top)) 0 80px}
+h1{font-family:var(--display);font-weight:800;font-size:2.1rem;letter-spacing:-.02em;line-height:1.15}
+.ecg{display:block;width:100%;height:36px;margin-top:14px;opacity:.55}
+main{margin-top:-64px;padding-bottom:32px}
+section{background:var(--paper);border-radius:18px;padding:20px 18px;margin-bottom:16px;box-shadow:0 2px 14px rgba(11,79,58,.09)}
+h2{font-family:var(--display);font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
+.hint{color:var(--soft);font-size:.9rem}
+
+/* resumo */
+.row{padding:14px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:10px}
+.row-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.row-name{font-weight:650}
+.row-score{font-family:var(--display);font-size:2.1rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+.row-score small{font-family:var(--text);display:block;text-align:right;font-size:.75rem;font-weight:500;letter-spacing:0;color:var(--soft);margin-top:3px}
+.rail{position:relative;height:12px;background:var(--mint);border-radius:6px;margin:10px 0 22px}
+.fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:var(--green);transition:width .25s}
+.fill.warn{background:#C98200}.fill.bad{background:#C4463E}
+.pass{position:absolute;left:70%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.pass::after{content:"7";position:absolute;top:100%;left:-4px;font-size:.75rem;color:var(--soft)}
+.status{display:inline-block;padding:5px 10px;border-radius:8px;font-size:.92rem;font-weight:550;background:var(--mint)}
+.status.ok{background:var(--ok-bg);color:var(--scrub)}
+.status.warn{background:var(--amber-bg);color:var(--amber)}
+.status.bad{background:var(--red-bg);color:var(--red)}
+
+/* campos */
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+label{display:block;font-size:.9rem;font-weight:600}
+label span{font-weight:400;color:var(--soft)}
+input[type=text]{width:100%;margin-top:4px;padding:11px 12px;font:inherit;font-size:1.25rem;font-weight:650;color:var(--ink);background:#F7FBF9;border:1.5px solid var(--line);border-radius:10px}
+input::placeholder{color:#8DA79B;font-weight:400}
+input:focus-visible,button:focus-visible{outline:3px solid #2FA87A;outline-offset:2px}
+input[aria-invalid=true]{border-color:var(--red);background:var(--red-bg)}
+.error{color:var(--red);font-size:.8rem;display:none}
+input[aria-invalid=true]+.error{display:block}
+.sub{margin-top:16px;padding:14px;background:var(--mint);border-radius:12px}
+.sub p{display:flex;justify-content:space-between;gap:10px;font-weight:650}
+.result{display:flex;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:2px solid var(--scrub);font-weight:650}
+
+/* AV2 */
+.av2 input[type=text]{max-width:200px;display:block;font-size:1.6rem}
+.sim{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.sim-top{display:flex;justify-content:space-between;align-items:baseline}
+.sim-top output{font-family:var(--display);font-size:1.9rem;font-weight:700;color:var(--green)}
+input[type=range]{width:100%;height:44px;accent-color:var(--green)}
+.sim ul{list-style:none}
+.sim li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
+
+.grid{display:grid;gap:16px;margin-bottom:16px}
+.grid section{margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+button{flex:1 1 200px;font:inherit;font-weight:650;padding:14px;border-radius:12px;cursor:pointer;border:1.5px solid var(--scrub)}
+.primary{background:var(--scrub);color:#fff}
+.ghost{background:transparent;color:var(--scrub)}
+footer{color:var(--soft);font-size:.85rem;margin-top:14px;text-align:center}
+@media (min-width:860px){
+  .grid{grid-template-columns:repeat(3,1fr);align-items:start}
+  .top{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Notas · Módulo 7</h1>
+    <svg class="ecg" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 22H120l10-6 10 6h14l8 8 10-28 10 32 8-12h22l14-9 14 9H400" fill="none" stroke="#7FD8AE" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="top">
+    <section aria-live="polite">
+      <h2>Minhas médias</h2>
+      <div id="summary"></div>
+    </section>
+
+    <section class="av2">
+      <h2>AV2</h2>
+      <label for="av2" style="margin-top:12px">Minha nota <span>de 0 a 10</span></label>
+      <input type="text" inputmode="decimal" id="av2" data-key="av2" placeholder="0,0" autocomplete="off">
+      <span class="error">Use um número de 0 a 10.</span>
+      <p id="need" class="status" style="margin-top:12px"></p>
+      <div class="sim">
+        <div class="sim-top"><label for="sim">E se eu tirar na AV2…</label><output id="simOut" for="sim"></output></div>
+        <input type="range" id="sim" min="0" max="10" step="0.1" value="7">
+        <ul id="simList"></ul>
+        <p class="hint">A simulação não altera suas notas.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid" id="subjects"></div>
+
+  <div class="actions">
+    <button class="primary" id="save" type="button">Salvar resumo em imagem</button>
+    <button class="ghost" id="clear" type="button">Apagar minhas notas</button>
+  </div>
+  <footer>Suas notas ficam salvas só neste aparelho. Ninguém mais consegue ver.<br>Calculadora feita por estudante; a nota oficial é a da faculdade.</footer>
+</main>
+
+<script id="calc">
+const PASS = 7;
+const SUBJECTS = [
+  {id:'go',   name:'GO',        parts:[['p1','P1',25],['p2','P2',25],['atv','Atividades',10],['osce','OSCE',20],['est','Estágios',20]]},
+  {id:'ped',  name:'Pediatria', parts:[['p1','P1',25],['p2','P2',25],['atv','Atividades',10],['osce','OSCE',20],['est','Estágios',20]]},
+  {id:'mfc',  name:'MFC',       parts:[['p1','P1',35],['p2','P2',35],['atv','Atividades',30]], activities:4}
+];
+// "7,5" ou "7.5" -> 7.5; vazio -> null; inválido -> NaN
+function parseGrade(s){
+  s = String(s ?? '').trim().replace(',', '.');
+  if (s === '') return null;
+  const n = /^(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+  return n >= 0 && n <= 10 ? n : NaN;
+}
+const round2 = n => Math.round((n + 1e-9) * 100) / 100;
+const filled = n => typeof n === 'number' && !Number.isNaN(n);
+function calcSubject(subject, grades){
+  const g = k => parseGrade(grades[subject.id + '.' + k]);
+  let atvAvg = null, atvCount = 0;
+  if (subject.activities){
+    let sum = 0;
+    for (let i = 1; i <= subject.activities; i++){
+      const v = g('a' + i);
+      if (filled(v)){ sum += v; atvCount++; }
+    }
+    if (atvCount) atvAvg = sum / subject.activities;
+  }
+  let av1 = 0, any = false; const missing = [];
+  for (const [key, label, weight] of subject.parts){
+    const isActivities = subject.activities && key === 'atv';
+    const v = isActivities ? atvAvg : g(key);
+    if (filled(v)){ av1 += v * weight / 100; any = true; }
+    if (isActivities ? atvCount < subject.activities : !filled(v)) missing.push(label);
+  }
+  return {av1, any, missing, complete: missing.length === 0, atvAvg, atvCount};
+}
+// mesma fórmula da planilha: (AV1*2 + AV2) / 3, com 2 casas
+const finalGrade = (av1, av2) => round2((av1 * 2 + av2) / 3);
+// menor AV2 (2 casas, arredondada para cima) que leva a média a 7
+const neededAv2 = av1 => Math.max(0, Math.ceil((PASS * 3 - av1 * 2) * 100 - 1e-6) / 100);
+</script>
+
+<script>
+const STORE = 'notas-modulo7';
+const $ = id => document.getElementById(id);
+const fmt = n => n.toFixed(2).replace('.', ',');
+let grades = {};
+try { grades = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+
+const field = (key, label, extra = '') => `
+  <div><label for="${key}">${label} <span>${extra}</span></label>
+  <input type="text" inputmode="decimal" id="${key}" data-key="${key}" placeholder="–" autocomplete="off">
+  <span class="error">De 0 a 10.</span></div>`;
+
+$('subjects').innerHTML = SUBJECTS.map(s => {
+  const parts = s.parts.filter(p => !(s.activities && p[0] === 'atv'));
+  let html = `<section><h2>${s.name}</h2><p class="hint">AV1, notas de 0 a 10</p>
+    <div class="fields">${parts.map(([k, l, w]) => field(s.id + '.' + k, l, w + '%')).join('')}</div>`;
+  if (s.activities){
+    const w = s.parts.find(p => p[0] === 'atv')[2];
+    html += `<div class="sub"><p><span>Atividades (${w}%)</span><span id="${s.id}-atv">–</span></p>
+      <div class="fields">${Array.from({length: s.activities}, (_, i) => field(s.id + '.a' + (i + 1), 'Atividade ' + (i + 1))).join('')}</div></div>`;
+  }
+  return html + `<p class="result"><span id="${s.id}-label">AV1</span><span id="${s.id}-av1">–</span></p></section>`;
+}).join('');
+
+function evaluate(r, av2){
+  if (!r.any) return {score:null, caption:'', tone:'', text:'Preencha suas notas abaixo'};
+  if (!r.complete) return {score:r.av1, caption:'AV1 parcial', tone:'', text:'Falta: ' + r.missing.join(', ')};
+  if (filled(av2)){
+    const f = finalGrade(r.av1, av2);
+    return f >= PASS
+      ? {score:f, caption:'média final', tone:'ok', text:'✓ Aprovado'}
+      : {score:f, caption:'média final', tone:'bad', text:'✕ Abaixo de 7, faltaram ' + fmt(PASS - f)};
+  }
+  const n = neededAv2(r.av1);
+  const base = {score:r.av1, caption:'AV1'};
+  if (n === 0) return {...base, tone:'ok', text:'✓ Já passou, mesmo com 0 na AV2'};
+  if (n > 10) return {...base, tone:'bad', text:'✕ Nem com 10 na AV2 chega a 7'};
+  return {...base, tone: n > 7 ? 'warn' : 'ok', text:(n > 7 ? '! ' : '') + 'Precisa de ' + fmt(n) + ' na AV2'};
+}
+
+let results = [];
+function render(){
+  const av2 = parseGrade(grades.av2);
+  results = SUBJECTS.map(s => {
+    const r = calcSubject(s, grades);
+    return {s, r, ...evaluate(r, av2)};
+  });
+  $('summary').innerHTML = results.map(({s, score, caption, tone, text}) => `
+    <div class="row">
+      <div class="row-head"><span class="row-name">${s.name}</span>
+        <span class="row-score">${score === null ? '–' : fmt(score)}<small>${caption}</small></span></div>
+      <div class="rail" aria-hidden="true"><div class="fill ${tone}" style="width:${(score || 0) * 10}%"></div><div class="pass"></div></div>
+      <span class="status ${tone}">${text}</span>
+    </div>`).join('');
+
+  for (const {s, r} of results){
+    $(s.id + '-av1').textContent = r.any ? fmt(r.av1) : '–';
+    $(s.id + '-label').textContent = r.any && !r.complete ? 'AV1 parcial' : 'AV1';
+    if (s.activities) $(s.id + '-atv').textContent = r.atvCount ? (r.atvCount < s.activities ? 'parcial ' : 'média ') + fmt(r.atvAvg) : '–';
+  }
+
+  // quanto precisa na AV2 para passar em todas as matérias com AV1 completa
+  const done = results.filter(x => x.r.complete);
+  const need = $('need');
+  let tone = '', text = 'Complete a AV1 de uma matéria para ver quanto precisa.';
+  if (done.length){
+    const all = done.length === SUBJECTS.length;
+    const who = all ? 'nas três' : 'em ' + done.map(x => x.s.name).join(' e ');
+    if (filled(av2)){
+      const fail = done.filter(x => finalGrade(x.r.av1, av2) < PASS);
+      tone = fail.length ? 'bad' : 'ok';
+      text = fail.length ? 'Abaixo de 7 em ' + fail.map(x => x.s.name).join(' e ') + '.' : 'Aprovado ' + who + '.';
+    } else {
+      const n = Math.max(...done.map(x => neededAv2(x.r.av1)));
+      if (n > 10){ tone = 'bad'; text = 'Nem com 10 dá para passar ' + who + '. Veja o resumo.'; }
+      else { tone = n > 7 ? 'warn' : 'ok'; text = n === 0 ? 'Você já passou ' + who + '.' : 'Para passar ' + who + ': pelo menos ' + fmt(n) + '.'; }
+    }
+  }
+  need.className = 'status ' + tone;
+  need.textContent = text;
+  renderSim();
+}
+
+function renderSim(){
+  const v = Number($('sim').value);
+  $('simOut').textContent = v.toFixed(1).replace('.', ',');
+  $('simList').innerHTML = results.map(({s, r}) => {
+    if (!r.complete) return `<li><span>${s.name}</span><span class="hint">complete a AV1</span></li>`;
+    const f = finalGrade(r.av1, v), ok = f >= PASS;
+    return `<li><span>${s.name}</span><span class="status ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✕'} ${fmt(f)}</span></li>`;
+  }).join('');
+}
+
+function mark(input){ input.setAttribute('aria-invalid', Number.isNaN(parseGrade(input.value))); }
+const inputs = document.querySelectorAll('input[data-key]');
+for (const input of inputs){
+  input.value = (grades[input.dataset.key] || '').replace('.', ',');
+  mark(input);
+  input.addEventListener('input', () => {
+    if (input.value.includes('.')){
+      const caret = input.selectionStart;
+      input.value = input.value.replace(/\./g, ',');
+      input.setSelectionRange(caret, caret);
+    }
+    grades[input.dataset.key] = input.value;
+    try { localStorage.setItem(STORE, JSON.stringify(grades)); } catch (e) {}
+    mark(input);
+    render();
+  });
+}
+$('sim').addEventListener('input', renderSim);
+
+$('clear').addEventListener('click', () => {
+  if (!confirm('Apagar todas as notas salvas neste aparelho?')) return;
+  grades = {};
+  try { localStorage.removeItem(STORE); } catch (e) {}
+  for (const input of inputs){ input.value = ''; mark(input); }
+  render();
+});
+
+function drawSummary(){
+  const c = document.createElement('canvas');
+  c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d');
+  const font = (size, weight = 400, family = 'Figtree') => x.font = `${weight} ${size}px "${family}", system-ui, sans-serif`;
+  const box = (l, t, w, h, color) => { x.fillStyle = color; x.fillRect(l, t, w, h); };
+  const write = (text, l, t, color, align = 'left') => { x.fillStyle = color; x.textAlign = align; x.fillText(text, l, t); };
+  box(0, 0, 1080, 1350, '#EAF4EE');
+  box(0, 0, 1080, 230, '#0B4F3A');
+  font(68, 800, 'Bricolage Grotesque'); write('Notas · Módulo 7', 70, 118, '#fff');
+  const av2 = parseGrade(grades.av2);
+  font(34); write('AV2: ' + (filled(av2) ? fmt(av2) : 'ainda não lançada'), 70, 180, '#CDE8DB');
+  const color = {ok:'#0B4F3A', warn:'#8A5300', bad:'#A3302A', '':'#4C655B'};
+  results.forEach(({s, r, score, caption, tone, text}, i) => {
+    const t = 270 + i * 335;
+    box(50, t, 980, 305, '#fff');
+    font(48, 700, 'Bricolage Grotesque'); write(s.name, 90, t + 85, '#10261E');
+    font(30); write(r.any ? 'AV1: ' + fmt(r.av1) : 'sem notas', 90, t + 132, '#4C655B');
+    font(92, 700, 'Bricolage Grotesque'); write(score === null ? '–' : fmt(score), 990, t + 105, '#10261E', 'right');
+    font(28); write(caption, 990, t + 145, '#4C655B', 'right');
+    box(90, t + 175, 900, 18, '#EAF4EE');
+    box(90, t + 175, (score || 0) * 90, 18, {bad:'#C4463E', warn:'#C98200'}[tone] || '#127A55');
+    box(90 + 630, t + 165, 4, 38, '#10261E');
+    font(34, 600); write(text, 90, t + 260, color[tone]);
+  });
+  return c;
+}
+
+$('save').addEventListener('click', () => {
+  drawSummary().toBlob(async blob => {
+    const file = new File([blob], 'notas-modulo-7.png', {type:'image/png'});
+    // no celular abre o menu de compartilhar (onde dá para salvar na galeria)
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({files:[file]})){
+      try { await navigator.share({files:[file]}); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+});
+
+render();
+</script>
+</body>
+</html>
